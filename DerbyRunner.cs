@@ -51,7 +51,7 @@ namespace FrontyardBaseball
         /// way out, to hand the Knight back: with true once the screen is
         /// black after the player chose to leave, with false if the visit was
         /// cut short by a scene load.</summary>
-        public static DerbyRunner Open(Font font, PitcherArt pitcherArt, int levelsCleared, DerbySounds sounds,
+        public static DerbyRunner Open(PitcherArt pitcherArt, int levelsCleared, DerbySounds sounds,
             Func<FrontyardSettings> settings, Action<int> onCleared, Action<bool> onLeft)
         {
             var go = new GameObject("Frontyard Baseball Runner");
@@ -63,7 +63,7 @@ namespace FrontyardBaseball
                 saved.Level1HomeRunsToClear, saved.Level2HomeRunsToClear, saved.Level3HomeRunsToClear
             });
             runner._beforeLastStep = DerbyPose.Of(runner._rules);
-            runner._scene = new DerbyScene(font, pitcherArt);
+            runner._scene = new DerbyScene(pitcherArt);
             runner._onCleared = onCleared;
             runner._onLeft = onLeft;
             runner._sounds = sounds;

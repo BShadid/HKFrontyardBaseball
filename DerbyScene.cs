@@ -80,7 +80,19 @@ namespace FrontyardBaseball
         static float FenceRepeatHeight => FenceRepeatWidth * 288f / 423f;
         const float PostSpacing = 8f, PostWidth = 0.2f, RailHeight = 0.2f;
         static readonly Color FenceFrame = new Color(0.16f, 0.16f, 0.18f);
-        static readonly Color ScoreInk = new Color32(0x44, 0x44, 0x88, 0xff);
+        // The corner text: the menu blocks' navy against the dusk sky, and the
+        // panel's cream once the sky is dark (a Path of Pain game), where navy
+        // would vanish. (The original's #444488 blended into the sky.)
+        static readonly Color ScoreInk = new Color32(0x1b, 0x14, 0x64, 0xff);
+        static readonly Color ScoreInkAtNight = new Color32(0xff, 0xf5, 0xd7, 0xff);
+        const float ScoreInkTurnsFrom = 0.3f, ScoreInkTurnsBy = 0.55f;   // night, before BaseDarkness
+        static readonly Color PanelInk = new Color32(0xff, 0xf5, 0xd7, 0xff);   // help.png's "click to return"
+        // Text sizes (the height of an em) on the 1920 by 1080 canvas. The
+        // lettering is wide, so these are a little under the original's.
+        const float HudSize = 38f;
+        const float HowToTitleSize = 56f;
+        const float HowToSize = 29f;
+        const float HowToWidth = 1320f;
 
         const float BatLength = 1.6f;
         // The menu block that isn't selected is dimmed, so the selected one
@@ -126,7 +138,7 @@ namespace FrontyardBaseball
         readonly ShadedMesh[] _levelShades = new ShadedMesh[3];
         readonly Material[] _levelFaces = new Material[3];
         readonly GameObject _help;
-        readonly Text _homeRuns, _status, _howToText;
+        readonly ComicText _homeRuns, _status, _howToTitle, _howToText;
         readonly Image _fade;
 
         readonly List<Material> _worldMaterials = new List<Material>();
@@ -156,7 +168,7 @@ namespace FrontyardBaseball
         float _releaseTime;
         static readonly Vector3 MoundFeet = new Vector3(0f, -1.5f, 10.6f);
 
-        public DerbyScene(Font font, PitcherArt pitcherArt)
+        public DerbyScene(PitcherArt pitcherArt)
         {
             _root = new GameObject("Frontyard Baseball");
             Object.DontDestroyOnLoad(_root);
@@ -271,14 +283,21 @@ namespace FrontyardBaseball
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            _homeRuns = Label("Home Runs", font, 44, ScoreInk, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(12f, -6f));
-            _status = Label("Level", font, 44, ScoreInk, TextAnchor.UpperRight,
-                new Vector2(1f, 1f), new Vector2(-12f, -6f));
-            _howToText = Label("How To Play text", font, 34, Color.white, TextAnchor.UpperLeft,
-                new Vector2(0.25f, 0.75f), Vector2.zero);
-            _howToText.rectTransform.sizeDelta = new Vector2(980f, 520f);
-            _howToText.supportRichText = true;
+            // All in the menu blocks' lettering (see ComicFont).
+            _homeRuns = Label("Home Runs", HudSize, ScoreInk, TextAlignment.Left,
+                new Vector2(0f, 1f), new Vector2(14f, -10f), new Vector2(900f, 80f));
+            _status = Label("Level", HudSize, ScoreInk, TextAlignment.Right,
+                new Vector2(1f, 1f), new Vector2(-14f, -10f), new Vector2(900f, 80f));
+            // On the How To Play panel, which fills the middle of the view
+            // (2.2 by 1.25 at 1.95 from the camera: about 1470 by 840 of the
+            // canvas's 1920 by 1080), above its "click to return".
+            _howToTitle = Label("How To Play title", HowToTitleSize, PanelInk, TextAlignment.Left,
+                new Vector2(0.5f, 0.5f), new Vector2(-HowToWidth / 2f, 360f), new Vector2(HowToWidth, 80f));
+            _howToTitle.Text = "How To Play:";
+            _howToText = Label("How To Play text", HowToSize, PanelInk, TextAlignment.Left,
+                new Vector2(0.5f, 0.5f), new Vector2(-HowToWidth / 2f, 360f - HowToTitleSize * 1.9f),
+                new Vector2(HowToWidth, 560f));
+            _howToText.Wrap = true;
 
             var fadeObject = new GameObject("Fade");
             fadeObject.transform.SetParent(_ui.transform, false);
@@ -328,7 +347,7 @@ namespace FrontyardBaseball
             }
 
             _help.SetActive(howTo);
-            _howToText.enabled = howTo && Camera.enabled;
+            _howToText.enabled = _howToTitle.enabled = howTo && Camera.enabled;
 
             _ball.gameObject.SetActive(pose.BallInPlay);
             if (pose.BallInPlay)
@@ -364,9 +383,9 @@ namespace FrontyardBaseball
             _bat.position = Origin + ToUnity(rules.BatGrip);
             _bat.rotation = Quaternion.Euler(0f, -pose.BatRotY * Mathf.Rad2Deg, pose.BatRotZ * Mathf.Rad2Deg);
 
-            _homeRuns.text = "Home Runs: " + rules.HomeRuns;
-            _status.text = StatusLine(rules, selectedLevel);
-            if (howTo) _howToText.text = HowToPlayText(rules);
+            _homeRuns.Text = "Home Runs: " + rules.HomeRuns;
+            _status.Text = StatusLine(rules, selectedLevel);
+            if (howTo) _howToText.Text = HowToPlayText(rules);
         }
 
         /// <summary>The How To Play text, with the levels' targets from the settings.</summary>
@@ -374,12 +393,11 @@ namespace FrontyardBaseball
         {
             var targets = new string[DerbyRules.LevelCount];
             for (int i = 0; i < targets.Length; i++)
-                targets[i] = $"{DerbyRules.Levels[i].Name} {rules.HomeRunsToClear(i + 1)} of {DerbyRules.Levels[i].Pitches}";
-            return "<size=64><b>How To Play:</b></size>\n\n" +
-                "-  Move the mouse (or the movement keys) to aim your bat\n" +
+                targets[i] = $"     {DerbyRules.Levels[i].Name}: {rules.HomeRunsToClear(i + 1)} of {DerbyRules.Levels[i].Pitches}";
+            return "-  Move the mouse (or the movement keys) to aim your bat\n" +
                 "-  Click (or Attack) to swing\n" +
                 "-  Hit enough home runs in one game to clear the level:\n" +
-                "     " + string.Join(", ", targets) + ".\n" +
+                string.Join("\n", targets) + "\n" +
                 "-  Clearing a level opens the next. Good luck!\n\n" +
                 "Pause takes you back to Dirtmouth.";
         }
@@ -493,6 +511,9 @@ namespace FrontyardBaseball
         /// to night.</summary>
         public void SetNight(float amount)
         {
+            Color ink = Color.Lerp(ScoreInk, ScoreInkAtNight,
+                Mathf.InverseLerp(ScoreInkTurnsFrom, ScoreInkTurnsBy, amount));
+            _homeRuns.color = _status.color = ink;
             amount = BaseDarkness + (1f - BaseDarkness) * Mathf.Clamp01(amount);
             if (Mathf.Abs(amount - _night) < 0.001f) return;
             _night = amount;
@@ -522,7 +543,7 @@ namespace FrontyardBaseball
             Camera.enabled = show;
             _homeRuns.enabled = show;
             _status.enabled = show;
-            if (!show) _howToText.enabled = false;
+            if (!show) _howToText.enabled = _howToTitle.enabled = false;
         }
 
         /// <summary>0 = clear, 1 = black.</summary>
@@ -778,24 +799,25 @@ namespace FrontyardBaseball
             return go;
         }
 
-        Text Label(string name, Font font, int size, Color color, TextAnchor alignment,
-            Vector2 anchor, Vector2 offset)
+        /// <summary>A text box on the canvas, its top corner (top right for
+        /// right-aligned text, top left otherwise) <paramref name="offset"/>
+        /// from <paramref name="anchor"/>.</summary>
+        ComicText Label(string name, float size, Color color, TextAlignment align,
+            Vector2 anchor, Vector2 offset, Vector2 box)
         {
             var go = new GameObject(name);
             go.transform.SetParent(_ui.transform, false);
-            var text = go.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = size;
+            var text = go.AddComponent<ComicText>();
+            text.Lettering = ComicFont.Shared;
+            text.Size = size;
             text.color = color;
-            text.alignment = alignment;
+            text.Align = align;
             text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
             RectTransform r = text.rectTransform;
             r.anchorMin = r.anchorMax = anchor;
-            r.pivot = new Vector2(anchor.x >= 0.5f && alignment == TextAnchor.UpperRight ? 1f : 0f, 1f);
+            r.pivot = new Vector2(align == TextAlignment.Right ? 1f : 0f, 1f);
             r.anchoredPosition = offset;
-            r.sizeDelta = new Vector2(900f, 80f);
+            r.sizeDelta = box;
             return text;
         }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace FrontyardBaseball
@@ -5,8 +6,8 @@ namespace FrontyardBaseball
     /// <summary>
     /// The bat leaning in Dirtmouth: a sprite drawn from the same outline as
     /// the derby's 3D bat, in its colour, barrel down. When the Knight is
-    /// within reach, a "Swing" prompt fades in above it, the way the game's
-    /// own Listen and Rest prompts do.
+    /// within reach, a "Play Ball!" prompt fades in above it, the way the game's
+    /// own Listen and Rest prompts do, lettered like the derby's menu blocks.
     /// </summary>
     internal sealed class DirtmouthBat : MonoBehaviour
     {
@@ -17,21 +18,29 @@ namespace FrontyardBaseball
         const float ReachX = 0.9f;
         const float ReachY = 0.7f;              // feet within this of the bat's foot
         const float PromptFadeSeconds = 0.2f;
+        // Not "Swing": that read as an order to swing the nail at it.
+        const string Prompt = "Play Ball!";
+        const float PromptSize = 0.26f;         // units an em: about the game's own prompts' capitals
+        const float PromptWrapWidth = 7f;       // units, for long reward notes
 
         static readonly Color Wood = new Color32(0xcc, 0xaa, 0x55, 0xff);
         static readonly Color Outline = new Color(0.10f, 0.08f, 0.12f, 1f);
 
         Vector2 _foot;
-        TextMesh _prompt;
-        float _promptAlpha;
-        string _note;          // shown in place of "Swing" for a while (a reward)
+        ComicFont _lettering;
+        GameObject _prompt;
+        Mesh _promptMesh;
+        string _promptText;
+        float _promptAlpha = -1f;
+        readonly List<ComicFont.Quad> _quads = new List<ComicFont.Quad>();
+        string _note;          // shown in place of the prompt for a while (a reward)
         float _noteUntil;
         Texture2D _texture;
         Sprite _sprite;
 
         public Vector2 Foot => _foot;
 
-        public static DirtmouthBat Create(Vector2 foot, float lean, Font promptFont)
+        public static DirtmouthBat Create(Vector2 foot, float lean, ComicFont lettering)
         {
             var go = new GameObject("Frontyard Bat");
             var bat = go.AddComponent<DirtmouthBat>();
@@ -42,22 +51,18 @@ namespace FrontyardBaseball
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = bat._sprite;
 
-            if (promptFont != null)
+            if (lettering != null)
             {
-                var promptObject = new GameObject("Swing prompt");
+                var promptObject = new GameObject("Play Ball prompt");
                 promptObject.transform.SetParent(go.transform, false);
-                var text = promptObject.AddComponent<TextMesh>();
-                text.font = promptFont;
-                text.text = "Swing";
-                text.anchor = TextAnchor.LowerCenter;
-                text.alignment = TextAlignment.Center;
-                text.fontSize = 60;
-                text.characterSize = 0.05f;
-                text.color = new Color(1f, 1f, 1f, 0f);
-                var meshRenderer = promptObject.GetComponent<MeshRenderer>();
-                meshRenderer.sharedMaterial = promptFont.material;
+                bat._promptMesh = new Mesh { name = "Play Ball prompt" };
+                promptObject.AddComponent<MeshFilter>().sharedMesh = bat._promptMesh;
+                var meshRenderer = promptObject.AddComponent<MeshRenderer>();
+                meshRenderer.sharedMaterial = lettering.WorldMaterial;
                 meshRenderer.sortingOrder = 100;
-                bat._prompt = text;
+                bat._lettering = lettering;
+                bat._prompt = promptObject;
+                bat.SetPrompt(Prompt, 0f);
             }
 
             // Placed last, once the prompt exists, so it goes above the bat too.
@@ -91,7 +96,7 @@ namespace FrontyardBaseball
         }
 
         /// <summary>Shows <paramref name="note"/> above the bat for a while, in
-        /// place of the Swing prompt.</summary>
+        /// place of the Play Ball prompt.</summary>
         public void ShowNote(string note, float seconds)
         {
             _note = note;
@@ -104,16 +109,57 @@ namespace FrontyardBaseball
         {
             if (_prompt == null) return;
             bool noting = _note != null && Time.time < _noteUntil;
-            string text = noting ? _note : "Swing";
-            if (_prompt.text != text) _prompt.text = text;
+            string text = noting ? _note : Prompt;
             float target = show || noting ? 1f : 0f;
-            _promptAlpha = Mathf.MoveTowards(_promptAlpha, target, Time.deltaTime / PromptFadeSeconds);
-            _prompt.color = new Color(1f, 1f, 1f, _promptAlpha);
+            SetPrompt(text, Mathf.MoveTowards(Mathf.Max(_promptAlpha, 0f), target, Time.deltaTime / PromptFadeSeconds));
+        }
+
+        /// <summary>Letters the prompt, centred with its bottom on the prompt's
+        /// spot; only rebuilt when the words or the fade change.</summary>
+        void SetPrompt(string text, float alpha)
+        {
+            bool newText = text != _promptText;
+            if (!newText && alpha == _promptAlpha) return;
+            _promptAlpha = alpha;
+            var tint = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+            if (newText)
+            {
+                _promptText = text;
+                Vector2 block = _lettering.Layout(text, PromptSize, PromptWrapWidth, TextAlignment.Center, _quads);
+                var vertices = new Vector3[_quads.Count * 4];
+                var uvs = new Vector2[vertices.Length];
+                var triangles = new int[_quads.Count * 6];
+                for (int i = 0; i < _quads.Count; i++)
+                {
+                    ComicFont.Quad q = _quads[i];
+                    // Up by the block's height, so the last line's bottom sits on the spot.
+                    Vector2 min = q.Min + new Vector2(0f, block.y), max = q.Max + new Vector2(0f, block.y);
+                    vertices[i * 4] = new Vector3(min.x, min.y);
+                    vertices[i * 4 + 1] = new Vector3(min.x, max.y);
+                    vertices[i * 4 + 2] = new Vector3(max.x, max.y);
+                    vertices[i * 4 + 3] = new Vector3(max.x, min.y);
+                    uvs[i * 4] = new Vector2(q.Uv.xMin, q.Uv.yMin);
+                    uvs[i * 4 + 1] = new Vector2(q.Uv.xMin, q.Uv.yMax);
+                    uvs[i * 4 + 2] = new Vector2(q.Uv.xMax, q.Uv.yMax);
+                    uvs[i * 4 + 3] = new Vector2(q.Uv.xMax, q.Uv.yMin);
+                    int[] corners = { 0, 1, 2, 2, 3, 0 };
+                    for (int k = 0; k < 6; k++) triangles[i * 6 + k] = i * 4 + corners[k];
+                }
+                _promptMesh.Clear();
+                _promptMesh.vertices = vertices;
+                _promptMesh.uv = uvs;
+                _promptMesh.triangles = triangles;
+                _promptMesh.RecalculateBounds();
+            }
+            var colors = new Color32[_promptMesh.vertexCount];
+            for (int i = 0; i < colors.Length; i++) colors[i] = tint;
+            _promptMesh.colors32 = colors;
         }
 
         void OnDestroy()
         {
             if (_sprite != null) Destroy(_sprite);
+            if (_promptMesh != null) Destroy(_promptMesh);
             if (_texture != null) Destroy(_texture);
         }
 

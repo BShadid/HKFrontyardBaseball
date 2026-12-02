@@ -15,10 +15,12 @@ namespace FrontyardBaseball
     ///   FrontyardMod.cs      start-up, the Dirtmouth bat's hooks, handing the
     ///                        Knight over to the derby and back
     ///   FrontyardSettings.cs the settings, and which levels are cleared
-    ///   DirtmouthBat.cs      the bat sprite and its Swing prompt
+    ///   DirtmouthBat.cs      the bat sprite and its Play Ball prompt
     ///   DerbyRules.cs        the game itself: pitches, swings, scoring (no Unity)
     ///   DerbyRunner.cs       one visit: fades, input, stepping the rules
     ///   DerbyScene.cs        the 3D field, camera and on-screen text
+    ///   ComicFont.cs         the menu blocks' lettering, for all on-screen text
+    ///   ComicText.cs         that lettering on the canvas
     ///   DerbyMeshes.cs       the meshes, and lighting them without 3D shaders
     ///   DerbySounds.cs       the derby's sounds, borrowed from the game
     ///   DerbyPitcher.cs      Hornet on the mound, and finding her art
@@ -35,7 +37,6 @@ namespace FrontyardBaseball
         DerbyRunner _derby;
         DerbySounds _sounds;
         PitcherArt _pitcherArt;
-        Font _font;
 
         // What the derby changed, so exactly that is put back.
         bool _wasInvincible;
@@ -504,7 +505,7 @@ namespace FrontyardBaseball
         {
             RemoveBat();
             Vector2 foot = BatFoot();
-            _bat = DirtmouthBat.Create(foot, _settings.BatLean, PromptFont());
+            _bat = DirtmouthBat.Create(foot, _settings.BatLean, ComicFont.Shared);
             LogDetail($"Bat placed at ({foot.x:0.00}, {foot.y:0.00}).");
         }
 
@@ -618,7 +619,7 @@ namespace FrontyardBaseball
             _pitcherArt.LookAround(Dirtmouth);
             if (_settings.HornetPitches && !_pitcherArt.Ready)
                 LogDetail("Pitcher: Hornet's art isn't loaded yet, so the mound is empty. Visit her in Greenpath once.");
-            _derby = DerbyRunner.Open(DerbyFont(), _settings.HornetPitches ? _pitcherArt : null,
+            _derby = DerbyRunner.Open(_settings.HornetPitches ? _pitcherArt : null,
                 _save.LevelsCleared, _sounds,
                 () =>
                 {
@@ -742,7 +743,17 @@ namespace FrontyardBaseball
                 }
             }
             _pendingRewards.Clear();
-            if (got.Count > 0 && _bat != null) _bat.ShowNote("Got " + string.Join(" and ", got.ToArray()) + "!", 5f);
+            if (got.Count > 0 && _bat != null) _bat.ShowNote(RewardNote(got), 5f);
+        }
+
+        /// <summary>"Got A!", "Got A and B!", "Got A, B and C!", with each name
+        /// kept on one line when the note wraps (its spaces made unbreakable).</summary>
+        static string RewardNote(List<string> got)
+        {
+            var names = got.ConvertAll(n => n.Replace(' ', '\u00A0'));
+            string last = names[names.Count - 1];
+            if (names.Count == 1) return $"Got {last}!";
+            return $"Got {string.Join(", ", names.GetRange(0, names.Count - 1).ToArray())} and {last}!";
         }
 
         /// <summary>The derby is over. <paramref name="graceful"/> is false when
@@ -804,29 +815,6 @@ namespace FrontyardBaseball
 
             LogWarn("Couldn't find the game's pause switch; the pause menu may open during the derby.");
             return false;
-        }
-
-        // ---- Fonts --------------------------------------------------------------------
-
-        /// <summary>The game's own font if it has one loaded as a plain Unity
-        /// font, otherwise Unity's built-in Arial.</summary>
-        Font DerbyFont()
-        {
-            if (_font != null) return _font;
-            foreach (string wanted in new[] { "TrajanPro-Bold", "TrajanPro", "Perpetua" })
-                foreach (Font f in Resources.FindObjectsOfTypeAll<Font>())
-                    if (f.name.StartsWith(wanted)) return _font = f;
-            _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            LogDetail($"Using font: {(_font != null ? _font.name : "none")}.");
-            return _font;
-        }
-
-        /// <summary>The Swing prompt only shows in the game's own font; Arial
-        /// would look out of place in Dirtmouth, so it's left off then.</summary>
-        Font PromptFont()
-        {
-            Font f = DerbyFont();
-            return f != null && f.name.StartsWith("Arial") ? null : f;
         }
 
         // ---- Logging --------------------------------------------------------------------

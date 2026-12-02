@@ -27,13 +27,14 @@ the bat's length. Both get mipmaps, since they're seen small.
 |---|---|
 | `FrontyardMod.cs` | Start-up, the menu, placing the bat in Dirtmouth, and handing the Knight to the derby and back (control, invincibility, the pause button). |
 | `FrontyardSettings.cs` | The settings, and which levels are cleared. |
-| `DirtmouthBat.cs` | The bat sprite (drawn in code from the 3D bat's outline), its Swing prompt and its reach. |
+| `DirtmouthBat.cs` | The bat sprite (drawn in code from the 3D bat's outline), its Play Ball prompt and its reach. |
 | `DerbyRules.cs` | The game itself, ported line by line from `frontyard-baseball.js`: menu, pitches, swing, hit, scoring. No Unity types, so it reads like the original. |
 | `DerbyRunner.cs` | One visit: fades, mouse/keyboard/controller input, stepping the rules 60 times a second, stepping aside for the game's pause menu. |
 | `DerbyScene.cs` | The 3D field, fence, bat, ball, menu blocks, camera, and the on-screen text. |
 | `DerbyMeshes.cs` | Building the meshes, and `ShadedMesh`, which lights and hides faces on the CPU. |
 | `DerbyFireworks.cs` | The home run fireworks: rockets and bursts on Unity's particle system. |
 | `DerbyPitcher.cs` | Hornet on the mound: finding and keeping her art, and her head-on pitch. |
+| `ComicFont.cs`, `ComicText.cs` | The on-screen lettering (see Lettering): the character sheet, laying out lines, and the canvas text that draws them. |
 | `DerbySounds.cs` | The derby's sounds, all borrowed from the game: finding them by name, keeping them once found, and the sounds file. |
 
 ## How the port maps to the original
@@ -402,16 +403,46 @@ If a preload comes back empty (the object isn't at that path, which another
 mod changing the area could cause), it's warned about and the sound loads
 when you visit instead.
 
+## Lettering
+
+All the minigame's text is in WBXKomiX Medium, the font of the original's
+menu blocks: the blocks themselves, the credits and the How To Play panel
+(baked into their textures, as in the original), and the text the mod writes
+as it goes (Home Runs, the level line top right, the How To Play steps, and
+the Play Ball prompt and reward notes over the Dirtmouth bat).
+
+The font's licence doesn't allow passing the file on, and Unity can't read a
+font file at run time anyway, so `Tools/font_atlas.py Resources` letters
+every character the font has (white, at 96 pixels an em) onto
+`comic_font.png`, and writes where each one sits and how far it moves the pen
+to `comic_font.txt`. `ComicFont` reads both and lays text out from them
+(newlines, and breaking at spaces where a box has a width); `ComicText`
+draws that on the canvas, and the Dirtmouth bat builds a mesh from it.
+Quirks of the font: there are no lower-case letters (both cases are the
+capitals), no `% ^ { | } ~`, which are left as spaces, and its apostrophe is a
+double mark, so the sheet's `'` is its comma lifted to the capitals' height.
+
+Sizes are the height of an em on the 1920 x 1080 canvas: 38 for the
+corners, 56 and 29 for How To Play. The lettering is wide, so they're under
+the 44 and 34 the game's own font had there. The Play Ball prompt is 0.26 units
+an em, about the height of the game's own prompts' capitals.
+
+The corner text is the menu blocks' navy (`#1B1464`; the original's
+`#444488` blended into the sky). When the sky goes dark (from 0.3 toward
+night to 0.55, so a Path of Pain game and its finale but not a home run's
+show) it turns to the How To Play panel's cream, since navy would vanish
+against the night sky.
+
 ## Log messages
 
 Always: a configured sound isn't loaded (once per name); the sounds file
-couldn't be written; the pause switch couldn't be found; a texture is missing from the DLL;
+couldn't be written; the pause switch couldn't be found; a texture (or the lettering sheet) is missing from the DLL;
 the sprite shader couldn't be found; the derby was closed by a scene load; a
 level cleared for the first time; the bat was moved by Bat Placement.
 
 With DetailedLogging: the sounds file being updated (and how many sounds it
 lists); no mixer group found for the derby's sounds; where the bat was placed; every Up press in Dirtmouth,
-with the Knight's position and distance from the bench; which font is used.
+with the Knight's position and distance from the bench.
 
 ## Hornet on the mound
 
@@ -451,12 +482,11 @@ README says how to use it.
 
 ## Checked in game
 
-- The Swing prompt shows in the game's own font (TrajanPro).
 - Pause leaves the derby; the game's pause menu stays closed.
 - Keyboard and mouse, and controller: aiming, the menu, swinging.
 - Menu sounds (`menu:select`, `menu:submit`, `menu:cancel`).
 - Alt-tabbing holds the derby still until the game is back in front.
-- The Swing prompt stays above the bat on every visit to Dirtmouth.
+- The Play Ball prompt stays above the bat on every visit to Dirtmouth.
 - Sounds and preloads found in play: `mosquito_wall_hit` (Greenpath Squit),
   `fungus_balloon_death_final_pop` (Fungal Wastes Fungoon); the glow shader
   is in the game.
@@ -481,7 +511,11 @@ README says how to use it.
 
 ## Still to check
 
-Nothing for now.
+- The lettering in game: Home Runs and the level line in the top corners
+  (navy at dusk, cream through a Path of Pain game),
+  How To Play fitting its panel above "click to return", and the Play Ball prompt
+  and reward notes over the bat (centred, sitting where the old prompt did,
+  fading in and out).
 
 Checked since: a Randomizer seed generates with the checks (so the logic
 names are right; the OutOfLocations retries in the log are the Randomizer's

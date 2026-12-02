@@ -3,7 +3,7 @@
 ![A home run: Hornet pitches, the bat connects, the camera follows the ball over the fence, and it bursts into a firework](media/home-run.gif)
 
 A home run derby in Dirtmouth. A bat leans against the well; stand
-next to it and press **Up** (the Swing prompt shows when you're close
+next to it and press **Up** (the "Play Ball!" prompt shows when you're close
 enough) to step up to the plate.
 
 ![The Knight walks up to the bat by the well, presses Up, and steps into the derby](media/entering.gif)

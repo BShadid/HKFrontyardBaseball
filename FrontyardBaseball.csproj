@@ -20,6 +20,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\*.png" LogicalName="FrontyardBaseball.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.jpg" LogicalName="FrontyardBaseball.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\*.txt" LogicalName="FrontyardBaseball.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The game's assemblies. Assembly-CSharp must be the Modding API version
