@@ -1,8 +1,12 @@
 # Frontyard Baseball
 
+![A home run: Hornet pitches, the bat connects, the camera follows the ball over the fence, and it bursts into a firework](media/home-run.gif)
+
 A home run derby in Dirtmouth. A bat leans against the well; stand
 next to it and press **Up** (the Swing prompt shows when you're close
 enough) to step up to the plate.
+
+![The Knight walks up to the bat by the well, presses Up, and steps into the derby](media/entering.gif)
 
 It's a port of [frontyard-baseball](https://github.com/baronbird/frontyard-baseball),
 a three.js and Cannon.js game made for CSE40166 Computer Graphics in Fall 2017,
@@ -15,7 +19,7 @@ the swing are the original's.
   marker where the ball will cross the plate.
 - **Swing:** click, or press Attack. Meet the ball early to pull it left,
   late to push it right, and just under its middle to lift it.
-- **Score:** 20 pitches per game; anything over the outfield wall high enough
+- **Score:** 20 pitches per game; anything over the outfield fence high enough
   is a home run.
 - **Levels:** after Start Game, pick a level. Hit enough home runs in one game
   to clear it, and the next opens:
@@ -25,6 +29,10 @@ the swing are the original's.
     unpredictable wait before each one, under a dark sky with no fireworks
     until you clear it. Its music builds as your home runs mount, as it does
     along the real path.
+
+  <img src="media/levels-new-save.png" alt="The level blocks in a new save: Greenpath open, Godhome and the Path of Pain locked" width="49%"> <img src="media/levels-cleared.png" alt="The level blocks with all three levels cleared" width="49%">
+
+  <img src="media/path-of-pain.gif" alt="Hornet on the mound turns dark and glows red as the Path of Pain begins, then winds up and pitches" width="400">
 - **Rewards:** clearing each level earns a relic, once per save: a Wanderer's
   Journal, a King's Idol and an Arcane Egg. With Randomizer 4 installed,
   each clear is an item check instead (in seeds made with Randomizer Checks
