@@ -63,7 +63,7 @@ ball's trail (`BallTrail`) and whether Hornet pitches (`HornetPitches`).
 
 Each save file keeps its own progress: every save starts at Greenpath, and
 earns each level's reward once. The settings and the bat's spot are saved in
-`FrontyardBaseball.GlobalSettings.json`. See [DEVELOPING.md](DEVELOPING.md)
+`FrontyardMod.GlobalSettings.json`. See [DEVELOPING.md](DEVELOPING.md)
 for every setting.
 
 ## Credits

@@ -218,7 +218,7 @@ the game's, and an overlay canvas for the text and the fade.
 
 ## Settings file
 
-`FrontyardBaseball.GlobalSettings.json` in the game's save folder. Edit with
+`FrontyardMod.GlobalSettings.json` in the game's save folder. Edit with
 the game closed; delete to reset. How far each save has got (`LevelsCleared`)
 and its rewards are kept with the save file instead (`FrontyardSaveData`).
 

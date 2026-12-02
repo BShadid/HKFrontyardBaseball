@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace FrontyardBaseball
 {
     /// <summary>
-    /// Settings saved by the Modding API to FrontyardBaseball.GlobalSettings.json
+    /// Settings saved by the Modding API to FrontyardMod.GlobalSettings.json
     /// in the game's save folder. Delete the file to go back to the defaults
     /// (the levels cleared are kept with each save file instead).
     /// </summary>

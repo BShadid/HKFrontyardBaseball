@@ -795,7 +795,7 @@ namespace FrontyardBaseball
             var lines = new List<string>
             {
                 "Sounds for Frontyard Baseball. Put any names below, comma separated, into",
-                "the Sounds settings in FrontyardBaseball.GlobalSettings.json (game closed).",
+                "the Sounds settings in FrontyardMod.GlobalSettings.json (game closed).",
                 "With several names, one is picked at random each time.",
                 ""
             };
