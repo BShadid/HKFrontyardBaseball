@@ -487,6 +487,10 @@ README says how to use it.
 - Menu sounds (`menu:select`, `menu:submit`, `menu:cancel`).
 - Alt-tabbing holds the derby still until the game is back in front.
 - The Play Ball prompt stays above the bat on every visit to Dirtmouth.
+- The lettering: Home Runs and the level line in the top corners (navy at
+  dusk, cream through a Path of Pain game), and the Play Ball prompt and
+  reward notes over the bat (centred, names kept whole when a note wraps),
+  and How To Play's steps fitting their panel above "click to return".
 - Sounds and preloads found in play: `mosquito_wall_hit` (Greenpath Squit),
   `fungus_balloon_death_final_pop` (Fungal Wastes Fungoon); the glow shader
   is in the game.
@@ -511,11 +515,7 @@ README says how to use it.
 
 ## Still to check
 
-- The lettering in game: Home Runs and the level line in the top corners
-  (navy at dusk, cream through a Path of Pain game),
-  How To Play fitting its panel above "click to return", and the Play Ball prompt
-  and reward notes over the bat (centred, sitting where the old prompt did,
-  fading in and out).
+Nothing for now.
 
 Checked since: a Randomizer seed generates with the checks (so the logic
 names are right; the OutOfLocations retries in the log are the Randomizer's

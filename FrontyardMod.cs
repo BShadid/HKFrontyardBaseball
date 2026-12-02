@@ -44,7 +44,7 @@ namespace FrontyardBaseball
 
         public FrontyardMod() : base("Frontyard Baseball") { }
 
-        public override string GetVersion() => "0.5.11.0";
+        public override string GetVersion() => "0.1.0.0";
 
         // ---- Lifecycle ------------------------------------------------------------
 
