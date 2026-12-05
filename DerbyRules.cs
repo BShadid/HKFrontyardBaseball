@@ -198,6 +198,9 @@ namespace FrontyardBaseball
         public DerbyScreen Screen { get; private set; } = DerbyScreen.Menu;
         public int HomeRuns { get; private set; }
         public int PitchesThrown { get; private set; }
+        /// <summary>Past the level's last pitch: a home run on the last pitch
+        /// earns another, and so on until one isn't (not in the original).</summary>
+        public bool InSuddenDeath => Screen == DerbyScreen.Playing && PitchesThrown >= CurrentLevel.Pitches;
 
         /// <summary>The level being played, or last played (1 to 3).</summary>
         public int Level { get; private set; } = 1;
@@ -629,7 +632,10 @@ namespace FrontyardBaseball
                 HomeRunThisStep = true;
             }
 
-            if (PitchesThrown >= CurrentLevel.Pitches)
+            // Sudden death: the game ends with the level's last pitch, or after
+            // it with the first that isn't a home run. So while there's a pitch
+            // left, any target can still be reached.
+            if (PitchesThrown >= CurrentLevel.Pitches && LastPitchEnd != PitchEnd.HomeRun)
             {
                 _stepsToPitch = 0;
                 GameOverThisStep = true;

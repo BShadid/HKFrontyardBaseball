@@ -52,7 +52,10 @@ the bat's length. Both get mipmaps, since they're seen small.
   runs, which opens the next: Greenpath (8 of 20 pitches), Godhome (12 of 20,
   pitches 1.2 times as fast), the Path of Pain (32 of 40, 1.45 times as fast,
   and 1-2 s more wait before each pitch after the first, at random: Hornet
-  savouring it). A faster pitch is the
+  savouring it). On every level, a home run on the last pitch earns another
+  pitch, and so on until one isn't (sudden death, `InSuddenDeath`; the top
+  right says "Sudden Death!" meanwhile), so while a pitch is left the target
+  can still be reached. A faster pitch is the
   same pitch thrown harder: across and toward the plate scale up, and the lift
   is solved (two trial flights, as the flight is linear in it) so it crosses
   the aiming square at the same spot. Simulated over 2000 pitches each, the
@@ -149,7 +152,8 @@ the bat's length. Both get mipmaps, since they're seen small.
   picture.
 - **Differences:** keyboard/controller aiming and menu selection, the high
   score shown (the original placed it off-screen) and saved between sessions,
-  Pause to leave, and the How To Play text mentions those. A pause before
+  Pause to leave, sudden death after the last pitch, and the How To Play text
+  mentions those. A pause before
   each pitch (1 s, or 2 s after a home run; the original pitched again at
   once). And the additions: a dusk sky, sounds, fireworks, the ball trail and
   the home run camera.
@@ -393,8 +397,9 @@ preloads brought along: ..."), which holds it for the session.
 A sound in `SoundsWithoutPreload` (nothing preloadable found, or only objects
 spawned during play use it) is kept for the session wherever it's met, and
 isn't looked for again, since the look is slow in a big area. Take a name out
-to have it looked for again. (A search of everything in memory was tried in
-0.3.4 for the tonks and Hornet's spin, found nothing, and was removed.)
+to have it looked for again. (A search of everything in memory was tried
+during development for the tonks and Hornet's spin, found nothing, and was
+removed.)
 
 Any area where looking after sounds takes over a quarter of a second logs how
 long it took ("Looking after sounds in ... took ... ms"), as does start-up.
@@ -515,7 +520,10 @@ README says how to use it.
 
 ## Still to check
 
-Nothing for now.
+- Sudden death: a home run on the last pitch brings another pitch (the top
+  right says "Sudden Death!"), and the first pitch after that which isn't a
+  home run ends the game, clearing the level if the home runs reached the
+  target. How To Play's new line fits on one line.
 
 Checked since: a Randomizer seed generates with the checks (so the logic
 names are right; the OutOfLocations retries in the log are the Randomizer's

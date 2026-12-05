@@ -5,7 +5,10 @@
     <AssemblyName>FrontyardBaseball</AssemblyName>
     <RootNamespace>FrontyardBaseball</RootNamespace>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.0.0</Version>
+    <!-- The mod's version, set only here: the DLL and the game's mod menu
+         take it from this. Four parts, as ModLinks needs; its <Version>
+         entry should match. -->
+    <Version>0.2.0.0</Version>
     <!-- Point this at your Hollow Knight install folder. -->
     <GameDir>C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight</GameDir>
     <ManagedDir>$(GameDir)\hollow_knight_Data\Managed</ManagedDir>

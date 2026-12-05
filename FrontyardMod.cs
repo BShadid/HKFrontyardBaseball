@@ -44,7 +44,8 @@ namespace FrontyardBaseball
 
         public FrontyardMod() : base("Frontyard Baseball") { }
 
-        public override string GetVersion() => "0.1.0.0";
+        // From <Version> in FrontyardBaseball.csproj, the one place it's set.
+        public override string GetVersion() => GetType().Assembly.GetName().Version.ToString();
 
         // ---- Lifecycle ------------------------------------------------------------
 

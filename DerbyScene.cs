@@ -92,7 +92,7 @@ namespace FrontyardBaseball
         const float HudSize = 38f;
         const float HowToTitleSize = 56f;
         const float HowToSize = 29f;
-        const float HowToWidth = 1320f;
+        const float HowToWidth = 1360f;
 
         const float BatLength = 1.6f;
         // The menu block that isn't selected is dimmed, so the selected one
@@ -398,6 +398,7 @@ namespace FrontyardBaseball
                 "-  Click (or Attack) to swing\n" +
                 "-  Hit enough home runs in one game to clear the level:\n" +
                 string.Join("\n", targets) + "\n" +
+                "-  Sudden death: a home run on the last pitch earns another.\n" +
                 "-  Clearing a level opens the next. Good luck!\n\n" +
                 "Pause takes you back to Dirtmouth.";
         }
@@ -417,7 +418,7 @@ namespace FrontyardBaseball
                     return $"{shown.Name}: {rules.HomeRunsToClear(selectedLevel)} home runs in {shown.Pitches}";
                 }
                 case DerbyScreen.Playing:
-                    return $"{level.Name}: need {toClear}";
+                    return rules.InSuddenDeath ? "Sudden Death!" : $"{level.Name}: need {toClear}";
                 case DerbyScreen.Menu:
                     if (!rules.GamePlayed) return "";
                     if (!rules.LastGameCleared)

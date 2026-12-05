@@ -20,7 +20,9 @@ the swing are the original's.
 - **Swing:** click, or press Attack. Meet the ball early to pull it left,
   late to push it right, and just under its middle to lift it.
 - **Score:** 20 pitches per game; anything over the outfield fence high enough
-  is a home run.
+  is a home run. Hit one on the last pitch and it's sudden death: Hornet keeps
+  pitching until you don't, so there's always a way to win while a pitch is
+  left.
 - **Levels:** after Start Game, pick a level. Hit enough home runs in one game
   to clear it, and the next opens:
   - **Greenpath:** 8 home runs in 20 pitches. Hornet's theme.
